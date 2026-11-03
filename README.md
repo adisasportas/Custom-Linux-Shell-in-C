@@ -40,3 +40,50 @@ Example:
 
 ```bash
 ls | wc -l
+```
+
+Output redirection:
+
+```bash
+ls > files.txt
+echo hello >> files.txt
+```
+
+## Build and run
+
+You need `gcc` and `make` on Linux.
+
+```bash
+make            # cleans, builds and starts the shell
+```
+
+Build only:
+
+```bash
+make myShell
+./myShell
+```
+
+Check for memory leaks (needs `valgrind`):
+
+```bash
+make leak
+```
+
+Remove the compiled files:
+
+```bash
+make clean
+```
+
+## Project structure
+
+| File | What it does |
+|---|---|
+| `myShell.c`, `myShell.h` | The main loop: the prompt, reading a line, and running it |
+| `myFunction.c`, `myFunction.h` | The built-in commands, the command parsing, pipes and redirection |
+| `makefile` | Build, run and memory-check targets |
+
+## Author
+
+**Adi Sasportas**
