@@ -1,6 +1,21 @@
-# Custom Linux Shell in C
+# Linux Shell in C
 
 A custom command-line shell implemented in C.
+
+```text
+=====================================
+   Welcome to myShell
+   Type 'help' for commands, 'exit' or Ctrl+D to quit
+=====================================
+$ echo hello world > notes.txt
+$ echo second line >> notes.txt
+$ wc -l notes.txt
+2
+$ ls | wc -l
+7
+$ exit
+Logout successful.
+```
 
 The project demonstrates core operating-system and systems-programming concepts such as process creation, command execution, pipes, file redirection, file operations, and dynamic memory management.
 
