@@ -1,6 +1,15 @@
 #include "myShell.h"
 #include "myFunction.h"
 
+// Prints the banner shown when the shell starts
+void welcome(void)
+{
+    puts("=====================================");
+    puts("   Welcome to myShell");
+    puts("   Type 'exit' or press Ctrl+D to quit");
+    puts("=====================================");
+}
+
 int main()
 {
     welcome();
