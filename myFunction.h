@@ -28,8 +28,7 @@ void getLocation(void);
 /* Shell commands */
 void logout(char *input);
 void echo(char **arg);
-void echoppend(char **args);
-void echorite(char **args);
+void echoToFile(char **args, int redirectIndex, int append);
 void cd(char **arg);
 void cp(char **arguments);
 void delete(char **path);
