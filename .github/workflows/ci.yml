@@ -1,0 +1,14 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gcc -Wall -o myShell myShell.c myFunction.c
+      - name: Smoke test
+        run: |
+          printf 'echo hello > out.txt\nls > list.txt\nexit\n' | ./myShell || true
+          cat out.txt list.txt
+          grep -q hello out.txt
+          grep -q myShell.c list.txt
