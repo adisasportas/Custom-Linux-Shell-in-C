@@ -5,10 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: gcc -Wall -o myShell myShell.c myFunction.c
+      - name: Build
+        run: gcc -Wall -Wextra -o myShell myShell.c myFunction.c
       - name: Smoke test
         run: |
-          printf 'echo hello > out.txt\nls > list.txt\nexit\n' | ./myShell || true
-          cat out.txt list.txt
-          grep -q hello out.txt
+          printf 'echo hello world > out.txt\necho again >> out.txt\nls > list.txt\necho a b c | wc -w\nhelp\nexit\n' | timeout 10 ./myShell > session.txt
+          cat session.txt out.txt list.txt
+          test "$(head -1 out.txt)" = "hello world"
+          test "$(sed -n 2p out.txt)" = "again"
           grep -q myShell.c list.txt
+          grep -q "Built-in commands" session.txt

@@ -215,196 +215,60 @@ void logout(char *input)
 
 void echo(char **arg)
 {
-    while (*(++arg))
+    for (int i = 1; arg[i] != NULL; i++)
     {
-        printf("%s ", *arg);
+        if (i > 1)
+            putchar(' ');
+        fputs(arg[i], stdout);
     }
 
-    puts("");
+    putchar('\n');
 }
 
 
-void echoppend(char **args)
+/*
+ * echo text > file   (append == 0, overwrite)
+ * echo text >> file  (append == 1)
+ * Words after the operator are joined with spaces, so file names may contain spaces.
+ */
+void echoToFile(char **args, int redirectIndex, int append)
 {
-    char textToAppend[2048] = {0};
-    char filePath[2048] = {0};
-
-    int redirectIndex = -1;
-
-    for (int i = 0; args[i] != NULL; ++i)
-    {
-        if (strcmp(args[i], ">>") == 0)
-        {
-            redirectIndex = i;
-            break;
-        }
-    }
-
-    if (redirectIndex == -1)
-    {
-        fprintf(
-            stderr,
-            "Error: Command format incorrect. "
-            "Expected '>>' for redirection.\n"
-        );
-
-        return;
-    }
-
     if (args[redirectIndex + 1] == NULL)
     {
         fprintf(stderr, "File path not provided.\n");
         return;
     }
 
-    for (int i = 1; i < redirectIndex; ++i)
+    char filePath[BUFF_SIZE * 4] = {0};
+
+    for (int i = redirectIndex + 1; args[i] != NULL; i++)
     {
-        if (strlen(textToAppend) +
-                strlen(args[i]) + 2 >
-            sizeof(textToAppend))
-        {
-            fprintf(stderr, "Text is too long.\n");
-            return;
-        }
-
-        strcat(textToAppend, args[i]);
-
-        if (i < redirectIndex - 1)
-            strcat(textToAppend, " ");
-    }
-
-    for (
-        int i = redirectIndex + 1;
-        args[i] != NULL;
-        ++i
-    )
-    {
-        if (strlen(filePath) +
-                strlen(args[i]) + 2 >
-            sizeof(filePath))
+        if (strlen(filePath) + strlen(args[i]) + 2 > sizeof(filePath))
         {
             fprintf(stderr, "File path is too long.\n");
             return;
         }
-
-        strcat(filePath, args[i]);
-
-        if (args[i + 1] != NULL)
+        if (i > redirectIndex + 1)
             strcat(filePath, " ");
+        strcat(filePath, args[i]);
     }
 
-    FILE *file = fopen(filePath, "a");
-
+    FILE *file = fopen(filePath, append ? "a" : "w");
     if (file == NULL)
     {
         perror("Error opening file");
         return;
     }
 
-    fprintf(file, "%s\n", textToAppend);
+    for (int i = 1; i < redirectIndex; i++)
+    {
+        if (i > 1)
+            fputc(' ', file);
+        fputs(args[i], file);
+    }
+    fputc('\n', file);
 
     fclose(file);
-
-    printf(
-        "Appended '%s' to '%s'.\n",
-        textToAppend,
-        filePath
-    );
-}
-
-
-void echorite(char **args)
-{
-    char textToWrite[2048] = {0};
-    char filePath[2048] = {0};
-
-    int foundRedirection = 0;
-
-    for (int i = 1; args[i] != NULL; i++)
-    {
-        if (strcmp(args[i], ">") == 0)
-        {
-            foundRedirection = 1;
-
-            if (args[i + 1] == NULL)
-            {
-                fprintf(
-                    stderr,
-                    "File path not provided.\n"
-                );
-
-                return;
-            }
-
-            for (
-                int j = i + 1;
-                args[j] != NULL;
-                j++
-            )
-            {
-                if (strlen(filePath) +
-                        strlen(args[j]) + 2 >
-                    sizeof(filePath))
-                {
-                    fprintf(
-                        stderr,
-                        "File path is too long.\n"
-                    );
-
-                    return;
-                }
-
-                if (j > i + 1)
-                    strcat(filePath, " ");
-
-                strcat(filePath, args[j]);
-            }
-
-            break;
-        }
-        else
-        {
-            if (strlen(textToWrite) +
-                    strlen(args[i]) + 2 >
-                sizeof(textToWrite))
-            {
-                fprintf(stderr, "Text is too long.\n");
-                return;
-            }
-
-            if (i > 1)
-                strcat(textToWrite, " ");
-
-            strcat(textToWrite, args[i]);
-        }
-    }
-
-    if (!foundRedirection)
-    {
-        fprintf(
-            stderr,
-            "Redirection operator '>' not found.\n"
-        );
-
-        return;
-    }
-
-    FILE *file = fopen(filePath, "w");
-
-    if (file == NULL)
-    {
-        perror("Error opening file");
-        return;
-    }
-
-    fprintf(file, "%s\n", textToWrite);
-
-    fclose(file);
-
-    printf(
-        "Content written to '%s'.\n",
-        filePath
-    );
 }
 
 
