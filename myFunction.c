@@ -94,6 +94,15 @@ char *getInputFromUser()
         str = temp;
     }
 
+    /* End of input (Ctrl+D) on an empty line: leave the shell
+       instead of looping forever on empty commands. */
+    if (ch == EOF && index == 0)
+    {
+        free(str);
+        putchar('\n');
+        exit(EXIT_SUCCESS);
+    }
+
     str[index] = '\0';
 
     return str;
@@ -188,6 +197,9 @@ void getLocation()
     reset();
 
     printf("$ ");
+
+    /* The prompt has no newline, so flush it before reading input. */
+    fflush(stdout);
 }
 
 
@@ -602,6 +614,68 @@ void systemCall(char **arg)
 
         exit(EXIT_FAILURE);
     }
+
+    waitpid(pid, NULL, 0);
+}
+
+
+/*
+ * Run an external command with its standard output sent to a file.
+ *
+ *   ls -l > out.txt     (append == 0: truncate the file)
+ *   ls -l >> out.txt    (append == 1: add to the end)
+ *
+ * args[redirectIndex] is the ">" or ">>" token; the command is
+ * everything before it and the file name is the token after it.
+ */
+void runWithRedirect(char **args, int redirectIndex, int append)
+{
+    if (redirectIndex == 0 || args[redirectIndex + 1] == NULL)
+    {
+        fprintf(stderr, "Usage: command > file  or  command >> file\n");
+        return;
+    }
+
+    const char *filePath = args[redirectIndex + 1];
+
+    pid_t pid = fork();
+
+    if (pid == -1)
+    {
+        perror("fork");
+        return;
+    }
+
+    if (pid == 0)
+    {
+        int flags = O_WRONLY | O_CREAT | (append ? O_APPEND : O_TRUNC);
+        int fd = open(filePath, flags, 0644);
+
+        if (fd == -1)
+        {
+            perror("Error opening file");
+            exit(EXIT_FAILURE);
+        }
+
+        if (dup2(fd, STDOUT_FILENO) == -1)
+        {
+            perror("dup2");
+            exit(EXIT_FAILURE);
+        }
+
+        close(fd);
+
+        /* Cut the argument list at the redirection operator. */
+        args[redirectIndex] = NULL;
+
+        execvp(args[0], args);
+
+        perror("execvp");
+
+        exit(EXIT_FAILURE);
+    }
+
+    waitpid(pid, NULL, 0);
 }
 
 

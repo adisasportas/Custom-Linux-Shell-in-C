@@ -47,7 +47,6 @@ int main()
             }
 
             mypipe(beforePipe, afterPipe);
-            wait(NULL);
 
             free(beforePipe);
             free(afterPipe);
@@ -67,29 +66,39 @@ int main()
 
         int foundTwoRedirect = 0;
         int foundOneRedirect = 0;
+        int redirectIndex = -1;
 
         for (int i = 0; arguments[i] != NULL; i++)
         {
             if (strcmp(arguments[i], ">>") == 0)
             {
                 foundTwoRedirect = 1;
+                redirectIndex = i;
                 break;
             }
 
             if (strcmp(arguments[i], ">") == 0)
             {
                 foundOneRedirect = 1;
+                redirectIndex = i;
                 break;
             }
         }
 
-        if (foundTwoRedirect)
+        int isEcho = strcmp(arguments[0], "echo") == 0;
+
+        if (foundTwoRedirect && isEcho)
         {
             echoppend(arguments);
         }
-        else if (foundOneRedirect)
+        else if (foundOneRedirect && isEcho)
         {
             echorite(arguments);
+        }
+        else if (foundTwoRedirect || foundOneRedirect)
+        {
+            /* Any other command: send its real output to the file. */
+            runWithRedirect(arguments, redirectIndex, foundTwoRedirect);
         }
         else if (strcmp(arguments[0], "echo") == 0)
         {
@@ -122,7 +131,6 @@ int main()
         else
         {
             systemCall(arguments);
-            wait(NULL);
         }
 
         free(arguments);
